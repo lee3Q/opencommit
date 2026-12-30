@@ -33,9 +33,12 @@ function getStatusCode(error: unknown): number | null {
  * Extracts retry-after value from error headers (for rate limiting)
  */
 function getRetryAfter(error: unknown): number | undefined {
-  const headers = (error as any)?.response?.headers;
+  const headers = (error as any)?.response?.headers ?? (error as any)?.headers;
   if (headers) {
-    const retryAfter = headers['retry-after'] || headers['Retry-After'];
+    const retryAfter =
+      typeof headers.get === 'function'
+        ? headers.get('retry-after')
+        : headers['retry-after'] || headers['Retry-After'];
     if (retryAfter) {
       const seconds = parseInt(retryAfter, 10);
       if (!isNaN(seconds)) {
